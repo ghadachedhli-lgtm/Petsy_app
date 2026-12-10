@@ -1,46 +1,74 @@
+import 'opening_hours.dart';
+
 class Vet {
   final String id;
   final String name;
   final String address;
+  final String phone;
   final double lat;
   final double lng;
-  final double? rating;
-  final bool? openNow;
+  final double rating;
+  final OpeningHours openingHours;
+  final bool is24x7;
+  final bool isEmergency;
+  final List<String> specialties;
+  final String shortDescription;
   final double distanceKm;
+  final bool isFavorite;
+  final double consultationFeeTnd;
 
   const Vet({
     required this.id,
     required this.name,
     required this.address,
+    required this.phone,
     required this.lat,
     required this.lng,
-    this.rating,
-    this.openNow,
+    required this.rating,
+    required this.openingHours,
+    this.is24x7 = false,
+    this.isEmergency = false,
+    this.specialties = const [],
+    this.shortDescription = '',
     this.distanceKm = 0,
+    this.isFavorite = false,
+    this.consultationFeeTnd = 50,
   });
 
-  /// Parses one element of the Places API (New) `places` array.
-  factory Vet.fromPlacesJson(Map<String, dynamic> json) {
-    final loc = json['location'] as Map<String, dynamic>;
-    return Vet(
-      id: json['id'] as String,
-      name: (json['displayName']?['text'] as String?) ?? 'Veterinary clinic',
-      address: (json['formattedAddress'] as String?) ?? '',
-      lat: (loc['latitude'] as num).toDouble(),
-      lng: (loc['longitude'] as num).toDouble(),
-      rating: (json['rating'] as num?)?.toDouble(),
-      openNow: json['currentOpeningHours']?['openNow'] as bool?,
-    );
-  }
+  bool isOpenAt(DateTime now) => is24x7 || openingHours.isOpenAt(now);
 
-  Vet withDistance(double km) => Vet(
-        id: id,
-        name: name,
-        address: address,
-        lat: lat,
-        lng: lng,
-        rating: rating,
-        openNow: openNow,
-        distanceKm: km,
+  Vet copyWith({
+    String? id,
+    String? name,
+    String? address,
+    String? phone,
+    double? lat,
+    double? lng,
+    double? rating,
+    OpeningHours? openingHours,
+    bool? is24x7,
+    bool? isEmergency,
+    List<String>? specialties,
+    String? shortDescription,
+    double? distanceKm,
+    bool? isFavorite,
+    double? consultationFeeTnd,
+  }) =>
+      Vet(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        address: address ?? this.address,
+        phone: phone ?? this.phone,
+        lat: lat ?? this.lat,
+        lng: lng ?? this.lng,
+        rating: rating ?? this.rating,
+        openingHours: openingHours ?? this.openingHours,
+        is24x7: is24x7 ?? this.is24x7,
+        isEmergency: isEmergency ?? this.isEmergency,
+        specialties: specialties ?? this.specialties,
+        shortDescription: shortDescription ?? this.shortDescription,
+        distanceKm: distanceKm ?? this.distanceKm,
+        isFavorite: isFavorite ?? this.isFavorite,
+        consultationFeeTnd: consultationFeeTnd ?? this.consultationFeeTnd,
       );
 }

@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/theme.dart';
+import 'data/repositories/booking_repository.dart';
+import 'data/repositories/groomer_repository.dart';
+import 'data/repositories/vet_repository.dart';
 import 'data/services/auth_service.dart';
 import 'data/services/location_service.dart';
-import 'data/services/places_service.dart';
 import 'features/location/location_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'providers/auth_provider.dart';
+import 'providers/booking_provider.dart';
+import 'providers/grooming_provider.dart';
 import 'providers/vet_provider.dart';
 
 void main() {
@@ -14,7 +18,15 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider(AuthService())..init()),
-        ChangeNotifierProvider(create: (_) => VetProvider(LocationService(), PlacesService())),
+        ChangeNotifierProvider(
+          create: (_) => VetProvider(MockVetRepository(), LocationService()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => GroomingProvider(MockGroomerRepository(), LocationService()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => BookingProvider(LocalBookingRepository())..init(),
+        ),
       ],
       child: const PetsyApp(),
     ),

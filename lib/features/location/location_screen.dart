@@ -4,7 +4,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../data/services/location_service.dart';
 import '../../providers/vet_provider.dart';
-import '../vets/find_vet_screen.dart';
+import '../home/home_shell.dart';
 
 /// Explains why the app needs the location, asks the permission,
 /// then shows the map. Skipped automatically if already granted.
@@ -43,14 +43,35 @@ class _LocationScreenState extends State<LocationScreen> {
       _requesting = true;
       _message = null;
     });
-    final vets = context.read<VetProvider>();
-    await vets.load();
+    try {
+      await _location.requestAndGetPosition();
+      if (!mounted) return;
+      await context.read<VetProvider>().load();
+      if (!mounted) return;
+      setState(() {
+        _requesting = false;
+        _failure = null;
+        _message = null;
+        _granted = true;
+      });
+    } on LocationException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _requesting = false;
+        _failure = e.failure;
+        _message = e.message;
+        _granted = false;
+      });
+    }
+  }
+
+  Future<void> _continueWithDefaultLocation() async {
+    setState(() => _requesting = true);
+    await context.read<VetProvider>().load();
     if (!mounted) return;
     setState(() {
       _requesting = false;
-      _failure = vets.locationFailure;
-      _message = vets.locationFailure == null ? null : vets.error;
-      _granted = vets.locationFailure == null;
+      _granted = true;
     });
   }
 
@@ -67,7 +88,7 @@ class _LocationScreenState extends State<LocationScreen> {
     if (_checking) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    if (_granted) return const FindVetScreen();
+    if (_granted) return const HomeShell();
 
     final needsSettings =
         _failure == LocationFailure.deniedForever || _failure == LocationFailure.serviceDisabled;
@@ -108,6 +129,10 @@ class _LocationScreenState extends State<LocationScreen> {
               ),
               if (needsSettings)
                 TextButton(onPressed: _allow, child: const Text('I enabled it, try again')),
+              TextButton(
+                onPressed: _requesting ? null : _continueWithDefaultLocation,
+                child: const Text('Use default location (La Marsa, Tunis)'),
+              ),
             ],
           ),
         ),

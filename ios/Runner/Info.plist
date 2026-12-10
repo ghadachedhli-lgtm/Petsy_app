@@ -7,7 +7,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Petsy App</string>
+	<string>Petsy</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Petsy uses your location to show nearby vets and grooming places.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
