@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../core/l10n/app_strings.dart';
+import '../../core/router/app_routes.dart';
 import '../../core/theme.dart';
 import '../../data/models/booking.dart';
+import '../../data/models/service_type.dart';
 import '../../data/models/vet.dart';
-import '../../providers/vet_provider.dart';
+import '../../providers/booking_provider.dart';
+import '../../providers/services_provider.dart';
 import '../bookings/booking_screen.dart';
 
 class VetDetailScreen extends StatelessWidget {
@@ -14,8 +18,12 @@ class VetDetailScreen extends StatelessWidget {
   const VetDetailScreen({super.key, required this.vetId});
 
   Future<void> _openDirections(BuildContext context, Vet vet) async {
-    final geoUri = Uri.parse('geo:${vet.lat},${vet.lng}?q=${vet.lat},${vet.lng}(${Uri.encodeComponent(vet.name)})');
-    final webUri = Uri.parse('https://www.google.com/maps/search/?api=1&query=${vet.lat},${vet.lng}');
+    final geoUri = Uri.parse(
+      'geo:${vet.lat},${vet.lng}?q=${vet.lat},${vet.lng}(${Uri.encodeComponent(vet.name)})',
+    );
+    final webUri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=${vet.lat},${vet.lng}',
+    );
     if (await canLaunchUrl(geoUri)) {
       await launchUrl(geoUri, mode: LaunchMode.externalApplication);
     } else if (await canLaunchUrl(webUri)) {
@@ -29,12 +37,18 @@ class VetDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vp = context.watch<VetProvider>();
-    final vet = vp.byId(vetId);
+    final sp = context.watch<ServicesProvider>();
+    final bp = context.watch<BookingProvider>();
+    final vet = sp.vetById(vetId);
     if (vet == null) {
       return const Scaffold(body: Center(child: Text('Clinic not found.')));
     }
     final isOpenNow = vet.isOpenAt(DateTime.now());
+    final rating = bp.recomputeProviderRating(
+      providerId: vet.id,
+      baseRating: vet.rating,
+      baseCount: 3,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -50,7 +64,7 @@ class VetDetailScreen extends StatelessWidget {
               vet.isFavorite ? Icons.favorite : Icons.favorite_border,
               color: vet.isFavorite ? AppColors.danger : AppColors.ink,
             ),
-            onPressed: () => vp.toggleFavorite(vet.id),
+            onPressed: () => sp.toggleFavorite(ServiceType.vet, vet.id),
             tooltip: 'Favorite',
           ),
         ],
@@ -83,7 +97,9 @@ class VetDetailScreen extends StatelessWidget {
                       child: Icon(
                         Icons.local_hospital_outlined,
                         size: 28,
-                        color: vet.isEmergency ? AppColors.danger : AppColors.blue,
+                        color: vet.isEmergency
+                            ? AppColors.danger
+                            : AppColors.blue,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -101,10 +117,14 @@ class VetDetailScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              const Icon(Icons.star, size: 16, color: Color(0xFFF5A623)),
+                              const Icon(
+                                Icons.star,
+                                size: 16,
+                                color: Color(0xFFF5A623),
+                              ),
                               const SizedBox(width: 4),
                               Text(
-                                '${vet.rating.toStringAsFixed(1)} · ${vet.distanceKm.toStringAsFixed(1)} km away',
+                                '${rating.toStringAsFixed(1)} · ${vet.distanceKm.toStringAsFixed(1)} km away',
                                 style: const TextStyle(
                                   fontSize: 13,
                                   color: AppColors.inkSecondary,
@@ -124,13 +144,23 @@ class VetDetailScreen extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     _TagPill(
-                      label: isOpenNow ? AppStrings.filterOpenNow : AppStrings.closedTag,
-                      color: isOpenNow ? AppColors.success : AppColors.inkSecondary,
+                      label: isOpenNow
+                          ? AppStrings.filterOpenNow
+                          : AppStrings.closedTag,
+                      color: isOpenNow
+                          ? AppColors.success
+                          : AppColors.inkSecondary,
                     ),
                     if (vet.is24x7)
-                      const _TagPill(label: AppStrings.open247Tag, color: AppColors.blue),
+                      const _TagPill(
+                        label: AppStrings.open247Tag,
+                        color: AppColors.blue,
+                      ),
                     if (vet.isEmergency)
-                      const _TagPill(label: 'Emergency', color: AppColors.danger),
+                      const _TagPill(
+                        label: 'Emergency',
+                        color: AppColors.danger,
+                      ),
                   ],
                 ),
               ],
@@ -148,9 +178,17 @@ class VetDetailScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                _InfoRow(icon: Icons.location_on_outlined, label: 'Address', value: vet.address),
+                _InfoRow(
+                  icon: Icons.location_on_outlined,
+                  label: 'Address',
+                  value: vet.address,
+                ),
                 const Divider(height: 22, color: AppColors.line),
-                _InfoRow(icon: Icons.phone_outlined, label: 'Phone', value: vet.phone),
+                _InfoRow(
+                  icon: Icons.phone_outlined,
+                  label: 'Phone',
+                  value: vet.phone,
+                ),
                 const Divider(height: 22, color: AppColors.line),
                 _InfoRow(
                   icon: Icons.access_time,
@@ -175,7 +213,10 @@ class VetDetailScreen extends StatelessWidget {
               children: [
                 for (final s in vet.specialties)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.skyLight.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(18),
@@ -199,17 +240,18 @@ class VetDetailScreen extends StatelessWidget {
             height: 54,
             child: FilledButton(
               onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => BookingScreen(
-                      type: BookingType.vet,
-                      placeId: vet.id,
-                      placeName: vet.name,
-                      serviceName: 'Veterinary consultation',
-                      durationMinutes: 30,
-                      servicePriceTnd: vet.consultationFeeTnd,
-                      supportsAtHome: false,
-                    ),
+                Navigator.of(context).pushNamed(
+                  AppRoutes.booking,
+                  arguments: BookingScreenArgs(
+                    type: BookingType.vet,
+                    providerId: vet.id,
+                    providerName: vet.name,
+                    providerPhone: vet.phone,
+                    locationAddress: vet.address,
+                    serviceName: 'Veterinary consultation',
+                    durationMinutes: 30,
+                    servicePriceTnd: vet.consultationFeeTnd,
+                    supportsAtHome: false,
                   ),
                 );
               },
@@ -217,7 +259,10 @@ class VetDetailScreen extends StatelessWidget {
                 backgroundColor: AppColors.blue,
                 foregroundColor: Colors.white,
                 shape: const StadiumBorder(),
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                textStyle: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               child: const Text(AppStrings.bookAppointment),
             ),
@@ -235,7 +280,10 @@ class VetDetailScreen extends StatelessWidget {
                 foregroundColor: AppColors.ink,
                 side: const BorderSide(color: AppColors.line, width: 1.5),
                 shape: const StadiumBorder(),
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                textStyle: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -261,7 +309,11 @@ class _TagPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
       ),
     );
   }
@@ -291,12 +343,18 @@ class _InfoRow extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(fontSize: 12, color: AppColors.inkSecondary),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.inkSecondary,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 value,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../theme.dart';
 
 class FilterOption<F> {
@@ -62,9 +63,7 @@ class _FilterChipPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.blue : AppColors.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? AppColors.blue : AppColors.line,
-          ),
+          border: Border.all(color: selected ? AppColors.blue : AppColors.line),
         ),
         child: Text(
           label,

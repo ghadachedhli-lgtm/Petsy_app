@@ -13,9 +13,9 @@ class DailyHours {
   }
 
   DailyHours copyWith({int? openMinute, int? closeMinute}) => DailyHours(
-        openMinute: openMinute ?? this.openMinute,
-        closeMinute: closeMinute ?? this.closeMinute,
-      );
+    openMinute: openMinute ?? this.openMinute,
+    closeMinute: closeMinute ?? this.closeMinute,
+  );
 }
 
 class OpeningHours {
@@ -42,12 +42,11 @@ class OpeningHours {
     bool? is24x7,
     Map<int, DailyHours>? schedule,
     String? displaySummary,
-  }) =>
-      OpeningHours(
-        is24x7: is24x7 ?? this.is24x7,
-        schedule: schedule ?? this.schedule,
-        displaySummary: displaySummary ?? this.displaySummary,
-      );
+  }) => OpeningHours(
+    is24x7: is24x7 ?? this.is24x7,
+    schedule: schedule ?? this.schedule,
+    displaySummary: displaySummary ?? this.displaySummary,
+  );
 
   /// Helper to build a Mon-Sat (or custom weekdays) schedule.
   factory OpeningHours.weekdays({

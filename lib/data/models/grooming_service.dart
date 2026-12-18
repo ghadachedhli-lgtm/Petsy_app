@@ -22,13 +22,12 @@ class GroomingService {
     double? priceTnd,
     bool? supportsAtHome,
     bool? supportsSalon,
-  }) =>
-      GroomingService(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        durationMinutes: durationMinutes ?? this.durationMinutes,
-        priceTnd: priceTnd ?? this.priceTnd,
-        supportsAtHome: supportsAtHome ?? this.supportsAtHome,
-        supportsSalon: supportsSalon ?? this.supportsSalon,
-      );
+  }) => GroomingService(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    durationMinutes: durationMinutes ?? this.durationMinutes,
+    priceTnd: priceTnd ?? this.priceTnd,
+    supportsAtHome: supportsAtHome ?? this.supportsAtHome,
+    supportsSalon: supportsSalon ?? this.supportsSalon,
+  );
 }

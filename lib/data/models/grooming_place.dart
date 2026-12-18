@@ -48,20 +48,19 @@ class GroomingPlace {
     List<GroomingService>? services,
     double? distanceKm,
     bool? isFavorite,
-  }) =>
-      GroomingPlace(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        address: address ?? this.address,
-        phone: phone ?? this.phone,
-        lat: lat ?? this.lat,
-        lng: lng ?? this.lng,
-        rating: rating ?? this.rating,
-        openingHours: openingHours ?? this.openingHours,
-        supportsAtHome: supportsAtHome ?? this.supportsAtHome,
-        servicesSummary: servicesSummary ?? this.servicesSummary,
-        services: services ?? this.services,
-        distanceKm: distanceKm ?? this.distanceKm,
-        isFavorite: isFavorite ?? this.isFavorite,
-      );
+  }) => GroomingPlace(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    address: address ?? this.address,
+    phone: phone ?? this.phone,
+    lat: lat ?? this.lat,
+    lng: lng ?? this.lng,
+    rating: rating ?? this.rating,
+    openingHours: openingHours ?? this.openingHours,
+    supportsAtHome: supportsAtHome ?? this.supportsAtHome,
+    servicesSummary: servicesSummary ?? this.servicesSummary,
+    services: services ?? this.services,
+    distanceKm: distanceKm ?? this.distanceKm,
+    isFavorite: isFavorite ?? this.isFavorite,
+  );
 }

@@ -71,7 +71,10 @@ class LocationService {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.denied) {
-      throw LocationException(LocationFailure.denied, 'Location permission was denied.');
+      throw LocationException(
+        LocationFailure.denied,
+        'Location permission was denied.',
+      );
     }
     if (permission == LocationPermission.deniedForever) {
       throw LocationException(

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme.dart';
+import '../../core/utils/formatters.dart';
 import '../../data/models/booking.dart';
-import 'my_bookings_screen.dart';
+import '../../providers/home_tab_provider.dart';
 
 class BookingConfirmationScreen extends StatelessWidget {
   final Booking booking;
@@ -11,13 +14,15 @@ class BookingConfirmationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dateText = formatDateRange(booking.startDateIso, booking.endDateIso);
+
     return Scaffold(
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             children: [
-              const Spacer(),
+              const SizedBox(height: 24),
               Container(
                 width: 96,
                 height: 96,
@@ -25,7 +30,11 @@ class BookingConfirmationScreen extends StatelessWidget {
                   color: AppColors.success.withValues(alpha: 0.14),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check_rounded, size: 52, color: AppColors.success),
+                child: const Icon(
+                  Icons.check_rounded,
+                  size: 52,
+                  color: AppColors.success,
+                ),
               ),
               const SizedBox(height: 20),
               const Text(
@@ -50,22 +59,38 @@ class BookingConfirmationScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    _SummaryRow('Place', booking.placeName),
+                    _SummaryRow('Booking ID', booking.id),
+                    const SizedBox(height: 10),
+                    _SummaryRow('Provider', booking.providerName),
                     const SizedBox(height: 10),
                     _SummaryRow('Service', booking.serviceName),
                     const SizedBox(height: 10),
-                    _SummaryRow('Date & Time', '${booking.dateIso} · ${booking.timeSlot}'),
+                    _SummaryRow(
+                      'Date & Time',
+                      '$dateText · ${booking.timeSlot}',
+                    ),
                     const SizedBox(height: 10),
-                    _SummaryRow('Pet', '${booking.petName} · ${booking.petSpecies}'),
+                    _SummaryRow(
+                      'Pet',
+                      booking.petAge == null
+                          ? booking.petSummary
+                          : '${booking.petSummary} (${booking.petAge})',
+                    ),
                     const SizedBox(height: 10),
-                    _SummaryRow('At home', booking.atHome ? 'Yes (+10 TND)' : 'No (In-clinic/salon)'),
+                    _SummaryRow('Location', booking.locationAddress),
                     const Divider(height: 22, color: AppColors.line),
                     Row(
                       children: [
-                        const Text('Total', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                        const Text(
+                          'Total',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                          ),
+                        ),
                         const Spacer(),
                         Text(
-                          '${booking.totalTnd.toStringAsFixed(0)} ${AppStrings.currency}',
+                          formatCurrency(booking.totalTnd),
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 18,
@@ -77,7 +102,10 @@ class BookingConfirmationScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.skyLight,
                         borderRadius: BorderRadius.circular(12),
@@ -95,21 +123,23 @@ class BookingConfirmationScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const Spacer(),
+              const SizedBox(height: 28),
               SizedBox(
                 width: double.infinity,
                 height: 54,
                 child: FilledButton(
                   onPressed: () {
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(builder: (_) => const MyBookingsScreen()),
-                    );
+                    context.read<HomeTabProvider>().setIndex(2);
+                    Navigator.of(context).popUntil((route) => route.isFirst);
                   },
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.blue,
                     foregroundColor: Colors.white,
                     shape: const StadiumBorder(),
-                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   child: const Text(AppStrings.viewMyBookings),
                 ),
@@ -119,7 +149,10 @@ class BookingConfirmationScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 50,
                 child: OutlinedButton(
-                  onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                  onPressed: () {
+                    context.read<HomeTabProvider>().setIndex(0);
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.ink,
                     side: const BorderSide(color: AppColors.line),
@@ -146,7 +179,10 @@ class _SummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(label, style: const TextStyle(fontSize: 13, color: AppColors.inkSecondary)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 13, color: AppColors.inkSecondary),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Text(

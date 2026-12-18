@@ -1,34 +1,67 @@
+enum PetType { cat, dog, other }
+
 class Pet {
   final String id;
   final String name;
-  final String species;
-  final String? breed;
+  final PetType type;
+  final String? speciesOther;
+  final String? age;
+  final String? notes;
 
   const Pet({
     required this.id,
     required this.name,
-    required this.species,
-    this.breed,
+    required this.type,
+    this.speciesOther,
+    this.age,
+    this.notes,
   });
 
-  String get displayLabel => '$name · $species';
+  String get speciesLabel {
+    switch (type) {
+      case PetType.cat:
+        return 'Cat';
+      case PetType.dog:
+        return 'Dog';
+      case PetType.other:
+        final custom = speciesOther?.trim() ?? '';
+        return custom.isNotEmpty ? custom : 'Other';
+    }
+  }
+
+  String get displayLabel => '$name · $speciesLabel';
 
   Pet copyWith({
     String? id,
     String? name,
-    String? species,
-    String? breed,
-  }) =>
-      Pet(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        species: species ?? this.species,
-        breed: breed ?? this.breed,
-      );
-}
+    PetType? type,
+    String? speciesOther,
+    String? age,
+    String? notes,
+  }) => Pet(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    speciesOther: speciesOther ?? this.speciesOther,
+    age: age ?? this.age,
+    notes: notes ?? this.notes,
+  );
 
-const mockPets = [
-  Pet(id: 'pet-1', name: 'Luna', species: 'Cat', breed: 'British Shorthair'),
-  Pet(id: 'pet-2', name: 'Max', species: 'Dog', breed: 'Golden Retriever'),
-  Pet(id: 'pet-3', name: 'Milo', species: 'Dog', breed: 'French Bulldog'),
-];
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'type': type.name,
+    'speciesOther': speciesOther,
+    'age': age,
+    'notes': notes,
+  };
+
+  factory Pet.fromJson(Map<String, dynamic> json) => Pet(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    type: PetType.values.byName((json['type'] as String?) ?? PetType.dog.name),
+    speciesOther: json['speciesOther'] as String?,
+    age: json['age'] as String?,
+    notes: json['notes'] as String?,
+  );
+}

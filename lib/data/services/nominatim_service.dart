@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
@@ -10,7 +11,7 @@ class NominatimService {
   DateTime? _lastRequestAt;
 
   NominatimService({this.enabled = true, http.Client? client})
-      : _client = client ?? http.Client();
+    : _client = client ?? http.Client();
 
   Future<LatLng?> searchPlace(String query) async {
     if (!enabled) return null;
@@ -32,13 +33,15 @@ class NominatimService {
         'format': 'json',
         'limit': '1',
       });
-      final res = await _client.get(
-        uri,
-        headers: const {
-          'User-Agent': 'PetsyApp/1.0 (com.example.petsy_app)',
-          'Accept': 'application/json',
-        },
-      ).timeout(const Duration(seconds: 6));
+      final res = await _client
+          .get(
+            uri,
+            headers: const {
+              'User-Agent': 'PetsyApp/1.0 (com.example.petsy_app)',
+              'Accept': 'application/json',
+            },
+          )
+          .timeout(const Duration(seconds: 6));
 
       if (res.statusCode != 200) return null;
       final list = jsonDecode(res.body) as List<dynamic>;
